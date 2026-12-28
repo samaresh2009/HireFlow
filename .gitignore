@@ -1,0 +1,49 @@
+# Secrets and local environment configuration
+.env
+.env.*
+!.env.example
+
+# Python virtual environments
+myvenv/
+.venv/
+venv/
+env/
+
+# Python bytecode and test/type-check caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local resume and job-description documents (may contain personal data)
+Resume_dataset/
+Resume_dataset.zip
+data/resumes/*
+!data/resumes/.gitkeep
+data/job_descriptions/*
+!data/job_descriptions/.gitkeep
+data/jds/*
+!data/jds/.gitkeep
+
+# Generated/local application state
+data/hybrid_index/*
+!data/hybrid_index/.gitkeep
+data/memory/*
+!data/memory/.gitkeep
+evaluation_history.csv
+*.log
+
+# Streamlit local secrets
+.streamlit/secrets.toml
+.streamlit/credentials.toml
+
+# macOS and packaging artifacts
+.DS_Store
+build/
+dist/
+*.egg-info/
