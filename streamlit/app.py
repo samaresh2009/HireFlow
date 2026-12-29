@@ -29,6 +29,9 @@ never needed to:
        without the sys.path fix below.
 """
 
+from schema import JobDescription
+from main import HireFlowPipeline
+import streamlit as st
 import sys
 import uuid
 from pathlib import Path
@@ -37,11 +40,6 @@ from pathlib import Path
 # so "from main import HireFlowPipeline" and "from core.X import Y"
 # resolve correctly regardless of how `streamlit run` was invoked.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-import streamlit as st
-
-from main import HireFlowPipeline
-from schema import JobDescription
 
 
 # ---------------------------------------------------------------------------
@@ -143,11 +141,14 @@ class HireFlowUI:
             # Track what's already been submitted THIS SESSION so we
             # only ever process genuinely new files, regardless of what
             # the widget is currently still showing as selected.
-            already_indexed = st.session_state.setdefault("indexed_filenames_this_session", set())
-            files_to_process = [f for f in uploaded_files if f.name not in already_indexed]
+            already_indexed = st.session_state.setdefault(
+                "indexed_filenames_this_session", set())
+            files_to_process = [
+                f for f in uploaded_files if f.name not in already_indexed]
 
             if not files_to_process:
-                st.info("These file(s) were already indexed this session — nothing new to process.")
+                st.info(
+                    "These file(s) were already indexed this session — nothing new to process.")
                 return
 
             resume_dir = Path(self.system.pipeline.processor.resume_dir)
@@ -180,22 +181,27 @@ class HireFlowUI:
     def render_search_section(self) -> None:
         st.subheader("Search Candidates")
 
-        query = st.text_input("Job title or search query", placeholder="e.g. staff accountant with QuickBooks")
-        jd_text = st.text_area("Job description (optional — improves AI evaluation)", height=100)
+        query = st.text_input("Job title or search query",
+                              placeholder="e.g. staff accountant with QuickBooks")
+        jd_text = st.text_area(
+            "Job description (optional — improves AI evaluation)", height=100)
 
         col1, col2 = st.columns(2)
         with col1:
-            required_skills_input = st.text_input("Required skills (comma-separated)", "")
+            required_skills_input = st.text_input(
+                "Required skills (comma-separated)", "")
         with col2:
             # A UI default of 0 meaning "no minimum" is standard here,
             # but worth flagging: this is exactly the falsy-zero trap
             # apply_filters() is careful to avoid with an explicit
             # `is not None` check. We use `> 0` below, deliberately,
             # rather than a bare `min_experience or None`.
-            min_experience = st.number_input("Minimum years of experience", min_value=0, value=0, step=1)
+            min_experience = st.number_input(
+                "Minimum years of experience", min_value=0, value=0, step=1)
 
         if st.button("Search", type="primary") and query:
-            required_skills = [s.strip() for s in required_skills_input.split(",") if s.strip()]
+            required_skills = [
+                s.strip() for s in required_skills_input.split(",") if s.strip()]
             min_experience_filter = min_experience if min_experience > 0 else None
 
             with st.spinner("Searching..."):
@@ -232,9 +238,11 @@ class HireFlowUI:
             score = result.get("score") or 0.0
             with st.expander(f"{result.get('name', 'Unknown')} — score {score:.3f}"):
                 metadata = result.get("metadata", {})
-                st.write("**Skills:**", ", ".join(metadata.get("skills") or []) or "None listed")
+                st.write(
+                    "**Skills:**", ", ".join(metadata.get("skills") or []) or "None listed")
                 st.write("**Location:**", metadata.get("location") or "Unknown")
-                st.write("**Experience:**", metadata.get("experience"), "years")
+                st.write("**Experience:**",
+                         metadata.get("experience"), "years")
 
                 candidate_id = result.get("candidate_id", "unknown")
                 col1, col2 = st.columns(2)
@@ -243,8 +251,10 @@ class HireFlowUI:
                     if st.button("View resume", key=f"view_{candidate_id}"):
                         memory = self.system.get_component("memory")
                         if memory is not None:
-                            memory.record_candidate_view(result.get("name", "Unknown"))
-                        st.text(result.get("text", "")[:2000] or "No resume text available.")
+                            memory.record_candidate_view(
+                                result.get("name", "Unknown"))
+                        st.text(result.get("text", "")[
+                                :2000] or "No resume text available.")
 
                 with col2:
                     if st.button("Evaluate against this job", key=f"eval_{candidate_id}"):
@@ -314,14 +324,17 @@ class HireFlowUI:
         st.divider()
         st.write("### RAG Quality Check")
         eval_query = st.text_input("Query to evaluate", key="eval_query")
-        eval_skills_input = st.text_input("Expected skills (comma-separated)", key="eval_skills")
+        eval_skills_input = st.text_input(
+            "Expected skills (comma-separated)", key="eval_skills")
 
         if st.button("Run RAGAS evaluation") and eval_query:
-            expected_skills = [s.strip() for s in eval_skills_input.split(",") if s.strip()]
+            expected_skills = [s.strip()
+                               for s in eval_skills_input.split(",") if s.strip()]
             evaluator = self.system.get_component("evaluator")
 
             with st.spinner("Running RAGAS evaluation..."):
-                metrics = evaluator.evaluate_search_quality(eval_query, expected_skills)
+                metrics = evaluator.evaluate_search_quality(
+                    eval_query, expected_skills)
 
             col1, col2, col3, col4, col5 = st.columns(5)
             col1.metric("Relevancy", f"{metrics.answer_relevancy:.2f}")
@@ -344,7 +357,8 @@ class HireFlowUI:
 
 
 def main() -> None:
-    st.set_page_config(page_title="HireFlow", page_icon=":briefcase:", layout="wide")
+    st.set_page_config(page_title="HireFlow",
+                       page_icon=":briefcase:", layout="wide")
 
     system = get_system_manager()
     ui = HireFlowUI(system)
